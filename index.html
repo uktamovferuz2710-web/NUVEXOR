@@ -1,1 +1,644 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>NUVEXOR</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fff;color:#111827;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;z-index:10}
+.nav{max-width:1200px;margin:auto;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900;letter-spacing:-1px;color:#111}
+.logo span{color:#16a34a}
+.nav-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;padding:11px 16px;border-radius:12px;background:#f1f5f9;color:#111;font-weight:bold}
+.btn-green{background:#16a34a;color:white}
+.btn-dark{background:#111827;color:white}
+main{max-width:1200px;margin:auto;padding:24px 16px}
+.hero{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border-radius:25px;padding:35px;margin-bottom:25px}
+.hero h1{font-size:clamp(30px,5vw,52px);letter-spacing:-2px;margin-bottom:12px}
+.hero p{color:#64748b;margin-bottom:20px}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1;min-width:180px;padding:14px;border:1px solid #ddd;border-radius:12px;background:white}
+.categories{display:flex;gap:10px;overflow:auto;padding:10px 0 22px}
+.cat{white-space:nowrap;border:1px solid #eee;background:white;padding:12px 16px;border-radius:14px}
+.cat.active{background:#111827;color:white}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{border:1px solid #eee;border-radius:18px;overflow:hidden;background:white;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px #0001}
+.media{height:190px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
+.card-body{padding:15px}
+.price{font-size:20px;font-weight:800;margin:10px 0}
+.card-body p{color:#64748b;font-size:14px}
+.card-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.fav{border:0;background:white;font-size:22px}
+.badge{background:#dcfce7;color:#166534;padding:5px 8px;border-radius:8px;font-size:12px}
+footer{margin-top:60px;padding:30px;text-align:center;background:#f8fafc;color:#64748b}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:30;overflow:auto;padding:20px}
+.modal-box{max-width:600px;margin:30px auto;background:white;padding:24px;border-radius:20px}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0 14px}
+.modal-box textarea{min-height:100px}
+.close{float:right;border:0;background:#eee;border-radius:10px;padding:8px}
+#money-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.money{position:absolute;top:-60px;animation:fall linear forwards;opacity:.13}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#ai-panel{position:fixed;right:20px;bottom:20px;z-index:20}
+#ai-box{display:none;width:min(350px,90vw);height:400px;background:white;border:1px solid #ddd;border-radius:20px;box-shadow:0 10px 40px #0002;margin-bottom:10px;overflow:hidden}
+#ai-head{background:#111827;color:white;padding:15px}
+#ai-messages{height:290px;padding:15px;overflow:auto}
+#ai-input{display:flex;padding:10px;gap:5px}
+#ai-input input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px}
+#ai-fab{background:#111827;color:white;border:0;border-radius:50%;width:60px;height:60px;font-size:24px;box-shadow:0 5px 20px #0003}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:12px 20px;border-radius:12px;display:none;z-index:40}
+.empty{text-align:center;padding:50px;color:#64748b}
+@media(max-width:600px){.hero{padding:22px}.nav{justify-content:center}.nav-actions{justify-content:center}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media{height:150px}}
+</style>
+</head>
+
+<body>
+
+<div id="money-rain"></div>
+
+<header>
+<div class="nav">
+<div class="logo">NUVEXOR<span>.</span></div>
+<div class="nav-actions">
+<button class="btn" onclick="showFavorites()">♥ Favorit</button>
+<button class="btn" onclick="showProfile()">👤 Profil</button>
+<button class="btn btn-green" onclick="openListing()">＋ E'lon joylash</button>
+</div>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h1>O'zing izlagan narsani top.</h1>
+<p>NUVEXOR — savdo, xizmatlar va yangi imkoniyatlar.</p>
+<div class="search">
+<input id="search" placeholder="Nima qidiryapsiz?" oninput="render()">
+<button class="btn btn-dark" onclick="render()">Qidirish</button>
+<button class="btn" onclick="resetSearch()">↺</button>
+</div>
+</section>
+
+<div class="section-title">
+<h2>Kategoriyalar</h2>
+</div>
+<div class="categories" id="categories"></div>
+
+<div class="section-title">
+<h2 id="list-title">Barcha e'lonlar</h2>
+<select id="sort" onchange="render()" style="padding:10px;border-radius:10px;border:1px solid #ddd">
+<option value="new">Eng yangi</option>
+<option value="cheap">Arzonroq</option>
+<option value="expensive">Qimmatroq</option>
+</select>
+</div>
+
+<div class="grid" id="listings"></div>
+
+<div class="section-title"><h2>Platforma imkoniyatlari</h2></div>
+<div class="grid">
+<div class="card card-body"><h3>📷 Rasm yuklash</h3><p>E'lonlarga rasmlar qo'shish.</p></div>
+<div class="card card-body"><h3>🎬 Video</h3><p>E'lon uchun video yuklash va ko'rish.</p></div>
+<div class="card card-body"><h3>🤖 AI yordamchi</h3><p>AI yordamchi oynasi.</p></div>
+<div class="card card-body"><h3>♥ Favoritlar</h3><p>Yoqtirgan e'lonlarni saqlash.</p></div>
+<div class="card card-body"><h3>🔎 Qidiruv</h3><p>E'lonlarni nomi bo'yicha qidirish.</p></div>
+<div class="card card-body"><h3>↕ Saralash</h3><p>Narx va yangilik bo'yicha saralash.</p></div>
+<div class="card card-body"><h3>📂 Kategoriyalar</h3><p>Turli mahsulot va xizmatlar.</p></div>
+<div class="card card-body"><h3>📍 Manzil</h3><p>E'lonlarda hudud ko'rsatish.</p></div>
+<div class="card card-body"><h3>☎ Aloqa</h3><p>Telefon raqami kiritish.</p></div>
+<div class="card card-body"><h3>💬 Chat</h3><p>Sotuvchi bilan aloqa interfeysi.</p></div>
+<div class="card card-body"><h3>👤 Profil</h3><p>Profil ma'lumotlari oynasi.</p></div>
+<div class="card card-body"><h3>🆕 Yangi e'lon</h3><p>Yangi mahsulot joylash.</p></div>
+<div class="card card-body"><h3>💰 Narx</h3><p>Mahsulot narxini belgilash.</p></div>
+<div class="card card-body"><h3>📝 Tavsif</h3><p>Mahsulot haqida yozish.</p></div>
+<div class="card card-body"><h3>⭐ Reyting</h3><p>Kelajakda sotuvchilar reytingi.</p></div>
+<div class="card card-body"><h3>🔔 Bildirishnoma</h3><p>Kelajakda xabarlar tizimi.</p></div>
+<div class="card card-body"><h3>🛡 Xavfsizlik</h3><p>Kelajakda hisob himoyasi.</p></div>
+<div class="card card-body"><h3>🌐 Til</h3><p>Kelajakda ko'p tilli interfeys.</p></div>
+<div class="card card-body"><h3>📱 Mobil dizayn</h3><p>Telefonlarga mos ko'rinish.</p></div>
+<div class="card card-body"><h3>⚡ Tezlik</h3><p>Yengil frontend.</p></div>
+<div class="card card-body"><h3>🗑 E'lon o'chirish</h3><p>O'z e'lonini o'chirish.</p></div>
+<div class="card card-body"><h3>✏ E'lon tahriri</h3><p>Kelajakda e'lonni o'zgartirish.</p></div>
+<div class="card card-body"><h3>🆓 Bepul e'lon</h3><p>Frontendda bepul e'lon joylash.</p></div>
+<div class="card card-body"><h3>🔍 Filtr</h3><p>Kategoriyalar bo'yicha ajratish.</p></div>
+<div class="card card-body"><h3>📦 Mahsulotlar</h3><p>Mahsulot katalogi.</p></div>
+<div class="card card-body"><h3>🧰 Xizmatlar</h3><p>Xizmatlar katalogi.</p></div>
+<div class="card card-body"><h3>💾 Saqlash</h3><p>Brauzer xotirasida saqlash.</p></div>
+<div class="card card-body"><h3>🎨 Dizayn</h3><p>Zamonaviy interfeys.</p></div>
+<div class="card card-body"><h3>🌧 Animatsiya</h3><p>Pullar yog'ilishi effekti.</p></div>
+<div class="card card-body"><h3>🪟 Modal oynalar</h3><p>Interaktiv oynalar.</p></div>
+<div class="card card-body"><h3>🚀 Rivojlantirish</h3><p>Kelajakda server va API.</p></div>
+</div>
+</main>
+
+<footer>
+<strong>NUVEXOR</strong> — Build Beyond Limits.<br><br>
+© 2026 NUVEXOR
+</footer>
+
+<!-- E'lon oynasi -->
+<div class="modal" id="listing-modal">
+<div class="modal-box">
+<button class="close" onclick="closeListing()">✕</button>
+<h2>Yangi e'lon</h2>
+<form id="listing-form">
+<label>E'lon nomi</label>
+<input id="title" required maxlength="100" placeholder="Mahsulot nomi">
+
+<label>Kategoriya</label>
+<select id="category" required></select>
+
+<label>Narx (so'm)</label>
+<input id="price" type="number" min="0" required placeholder="Narx">
+
+<label>Manzil</label>
+<input id="location" placeholder="Shahar yoki tuman">
+
+<label>Telefon</label>
+<input id="phone" placeholder="+998">
+
+<label>Tavsif</label>
+<textarea id="description" placeholder="Mahsulot haqida..."></textarea>
+
+<label>Rasm</label>
+<input id="photo" type="file" accept="image/*">
+
+<label>Video</label>
+<input id="video" type="file" accept="video/*">
+
+<button class="btn btn-green" type="submit" style="width:100%">E'lonni joylash</button>
+</form>
+</div>
+</div>
+
+<!-- Profil oynasi -->
+<div class="modal" id="profile-modal">
+<div class="modal-box">
+<button class="close" onclick="closeProfile()">✕</button>
+<h2>Profil</h2>
+<p>NUVEXOR demo profili.</p>
+<p>Bu versiyada haqiqiy ro'yxatdan o'tish tizimi ulanmagan.</p>
+<button class="btn" onclick="showMyListings()">Mening e'lonlarim</button>
+</div>
+</div>
+
+<!-- AI yordamchi -->
+<div id="ai-panel">
+<div id="ai-box">
+<div id="ai-head">🤖 NUVEXOR yordamchi <button class="close" onclick="toggleAI()" style="float:right">✕</button></div>
+<div id="ai-messages">Salom! Men NUVEXOR demo yordamchisiman. Savolingizni yozing.</div>
+<div id="ai-input">
+<input id="ai-text" placeholder="Savolingiz..." onkeydown="if(event.key==='Enter')askAI()">
+<button class="btn btn-green" onclick="askAI()">➤</button>
+</div>
+</div>
+<button id="ai-fab" onclick="toggleAI()">🤖</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const categoriesList=[
+"Все","Elektronika","Telefonlar","Kompyuterlar",
+"Transport","Uy","Kiyim","Xizmatlar","Boshqa"
+];
+
+let activeCategory="Все";
+let favorites=JSON.parse(localStorage.getItem("nuvexor-favs")||"[]");
+let items=JSON.parse(localStorage.getItem("nuvexor-items")||"[]");
+let myItems=[];
+
+const categories=document.getElementById("categories");
+const categorySelect=document.getElementById("category");
+
+categoriesList.forEach((c)=>{
+let b=document.createElement("button");
+b.className="cat"+(c===activeCategory?" active":"");
+b.textContent=c;
+b.onclick=()=>{
+activeCategory=c;
+document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+};
+categories.appendChild(b);
+
+if(c!=="Все"){
+let o=document.createElement("option");
+o.value=c;o.textContent=c;
+categorySelect.appendChild(o);
+}
+});
+
+function save(){
+localStorage.setItem("nuvexor-items",JSON.stringify(items));
+localStorage.setItem("nuvexor-favs",JSON.stringify(favorites));
+}
+
+function render(){
+const q=document.getElementById("search").value.toLowerCase();
+let arr=items.filter(x=>
+(activeCategory==="Все"||x.category===activeCategory)&&
+(x.title.toLowerCase().includes(q)||x.description.toLowerCase().includes(q)||x.location.toLowerCase().includes(q))
+);
+
+const sort=document.getElementById("sort").value;
+if(sort==="cheap")arr.sort((a,b)=>a.price-b.price);
+if(sort==="expensive")arr.sort((a,b)=>b.price-a.price);
+if(sort==="new")arr.reverse();
+
+const list=document.getElementById("listings");
+list.innerHTML="";
+
+if(!arr.length){
+list.innerHTML='<div class="empty" style="grid-column:1/-1">Hozircha e\'lon yo\'q. Birinchi e\'lonni joylang!</div>';
+return;
+}
+
+arr.forEach(x=>{
+let card=document.createElement("article");
+card.className="card";
+
+let media=document.createElement("div");
+media.className="media";
+if(x.photo){
+let img=document.createElement("img");
+img.src=x.photo;img.alt=x.title;
+media.appendChild(img);
+}else{
+media.textContent="📦";
+}
+
+if(x.video){
+let video=document.createElement("video");
+video.src=x.video;video.controls=true;
+media.appendChild(video);
+}
+
+let body=document.createElement("div");
+body.className="card-body";
+body.innerHTML=`<span class="badge">${escapeHTML(x.category)}</span>
+<h3 style="margin-top:10px">${escapeHTML(x.title)}</h3>
+<div class="price">${Number(x.price).toLocaleString("uz-UZ")} so'm</div>
+<p>${escapeHTML(x.location||"Manzil ko'rsatilmagan")}</p>
+<p>${escapeHTML(x.description||"Tavsif yo'q")}</p>
+<p>${escapeHTML(x.phone||"Telefon ko'rsatilmagan")}</p>
+<div class="card-actions">
+<button class="fav" onclick="toggleFav(${x.id})">${favorites.includes(x.id)?"❤️":"♡"}</button>
+<button class="btn" onclick="contact('${escapeHTML(x.phone||"")}')">☎ Aloqa</button>
+<button class="btn" onclick="deleteListing(${x.id})">🗑</button>
+</div>`;
+card.append(media,body);
+list.appendChild(card);
+});
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,m=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[m]));
+}
+
+function openListing(){
+document.getElementById("listing-modal").style.display="block";
+}
+function closeListing(){
+document.getElementById("listing-modal").style.display="none";
+}
+function showProfile(){
+document.getElementById("profile-modal").style.display="block";
+}
+function closeProfile(){
+document.getElementById("profile-modal").style.display="none";
+}
+function showFavorites(){
+activeCategory="Все";
+document.getElementById("list-title").textContent="Favorit e'lonlar";
+let old=items;
+items=items.filter(x=>favorites.includes(x.id));
+render();
+items=old;
+}
+function resetSearch(){
+document.getElementById("search").value="";
+activeCategory="Все";
+document.getElementById("list-title").textContent="Barcha e'lonlar";
+render();
+}
+function showMyListings(){
+toast("Bu demo versiyada profil egasi aniqlanmaydi.");
+}
+function toggleFav(id){
+if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
+else favorites.push(id);
+save();render();
+}
+function contact(phone){
+if(!phone){toast("Telefon raqami kiritilmagan.");return;}
+toast(phone);
+}
+function deleteListing(id){
+if(!confirm("E'lon o'chirilsinmi?"))return;
+items=items.filter(x=>x.id!==id);
+save();render();
+}
+function toast(msg){
+const t=document.getElementById("toast");
+t.textContent=msg;t.style.display="block";
+setTimeout(()=>t.style.display="none",2500);
+}
+
+document.getElementById("listing-form").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const photoFile=document.getElementById("photo").files[0];
+const videoFile=document.getElementById("video").files[0];
+
+if(photoFile&&photoFile.size>2*1024*1024){
+toast("Rasm 2MB dan kichik bo'lishi kerak.");
+return;
+}
+if(videoFile&&videoFile.size>5*1024*1024){
+toast("Video 5MB dan kichik bo'lishi kerak.");
+return;
+}
+
+const photo=photoFile?await fileToData(photoFile):"";
+const video=videoFile?await fileToData(videoFile):"";
+
+items.push({
+id:Date.now(),
+title:document.getElementById("title").value,
+category:document.getElementById("category").value,
+price:Number(document.getElementById("price").value),
+location:document.getElementById("location").value,
+phone:document.getElementById("phone").value,
+description:document.getElementById("description").value,
+photo,video
+});
+
+save();
+e.target.reset();
+closeListing();
+render();
+toast("E'lon brauzerga saqlandi!");
+});
+
+function fileToData(file){
+return new Promise(resolve=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.readAsDataURL(file);
+});
+}
+
+function toggleAI(){
+const box=document.getElementById("ai-box");
+box.style.display=box.style.display==="block"?"none":"block";
+}
+
+function askAI(){
+const input=document.getElementById("ai-text");
+const messages=document.getElementById("ai-messages");
+const q=input.value.trim();
+if(!q)return;
+
+messages.innerHTML+=`<p style="margin:10px 0"><b>Siz:</b> ${escapeHTML(q)}</p>`;
+messages.innerHTML+=`<p style="margin:10px 0;color:#16a34a"><b>NUVEXOR:</b> Men hozir demo yordamchiman. Haqiqiy AI ulanishi uchun server va AI API kerak bo'ladi.</p>`;
+input.value="";
+messages.scrollTop=messages.scrollHeight;
+}
+
+function createMoney(){
+const m=document.createElement("div");
+m.className="money";
+m.textContent="💵";
+m.style.left=Math.random()*100+"vw";
+m.style.animationDuration=(5+Math.random()*7)+"s";
+m.style.fontSize=(20+Math.random()*25)+"px";
+document.getElementById("money-rain").appendChild(m);
+setTimeout(()=>m.remove(),12000);
+}
+setInterval(createMoney,700);
+
+render();
+</script>
+
+<!-- NUVEXOR CHAT MODULE -->
+<style>
+.nvx-chat-btn{
+  position:fixed;bottom:24px;right:24px;
+  background:#16a34a;color:white;border:none;
+  border-radius:50%;width:62px;height:62px;
+  font-size:25px;cursor:pointer;z-index:9998;
+  box-shadow:0 5px 20px #0003
+}
+.nvx-chat-box{
+  display:none;position:fixed;bottom:95px;right:24px;
+  width:350px;height:470px;background:white;
+  border:1px solid #ddd;border-radius:16px;
+  z-index:9999;box-shadow:0 10px 35px #0003;
+  overflow:hidden;font-family:Arial,sans-serif
+}
+.nvx-chat-head{
+  background:#16a34a;color:white;padding:16px;
+  display:flex;justify-content:space-between;
+  align-items:center;font-weight:bold
+}
+.nvx-chat-head button{
+  border:none;background:transparent;color:white;
+  font-size:22px;cursor:pointer
+}
+.nvx-chat-users{
+  height:90px;overflow:auto;border-bottom:1px solid #eee;
+  padding:8px
+}
+.nvx-chat-user{
+  padding:10px;border-radius:8px;cursor:pointer;
+  background:#f4f4f4;margin-bottom:5px
+}
+.nvx-chat-user:hover{background:#e5e7eb}
+.nvx-chat-messages{
+  height:245px;overflow-y:auto;padding:12px;
+  background:#fafafa
+}
+.nvx-chat-msg{
+  background:#e5e7eb;padding:9px 12px;
+  border-radius:12px;margin:7px 0;
+  max-width:80%;word-break:break-word
+}
+.nvx-chat-msg.mine{
+  background:#d1fae5;margin-left:auto
+}
+.nvx-chat-input{
+  display:flex;padding:10px;gap:6px;
+  border-top:1px solid #eee
+}
+.nvx-chat-input input{
+  flex:1;min-width:0;padding:10px;
+  border:1px solid #ddd;border-radius:10px
+}
+.nvx-chat-input button{
+  background:#16a34a;color:white;border:none;
+  border-radius:10px;padding:10px;cursor:pointer
+}
+.nvx-chat-empty{
+  text-align:center;color:#777;padding:25px 5px
+}
+@media(max-width:450px){
+  .nvx-chat-box{
+    right:10px;left:10px;width:auto;
+    bottom:85px;height:450px
+  }
+  .nvx-chat-btn{right:16px;bottom:16px}
+}
+</style>
+
+<button class="nvx-chat-btn" onclick="nvxOpenChat()" title="Chat">
+  💬
+</button>
+
+<div class="nvx-chat-box" id="nvxChatBox">
+  <div class="nvx-chat-head">
+    <span>NUVEXOR CHAT</span>
+    <button onclick="nvxCloseChat()">×</button>
+  </div>
+
+  <div class="nvx-chat-users" id="nvxChatUsers"></div>
+
+  <div class="nvx-chat-messages" id="nvxChatMessages">
+    <div class="nvx-chat-empty">
+      Suhbatni tanlang
+    </div>
+  </div>
+
+  <div class="nvx-chat-input">
+    <input id="nvxChatInput"
+      placeholder="Xabar yozing..."
+      onkeydown="if(event.key==='Enter')nvxSendMessage()">
+    <button onclick="nvxSendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const users=[
+    {id:"user1",name:"Aziz"},
+    {id:"user2",name:"Ali"},
+    {id:"user3",name:"Sardor"}
+  ];
+
+  let selectedUser=null;
+
+  let messages=JSON.parse(
+    localStorage.getItem("nvx_demo_chat")||"{}"
+  );
+
+  function save(){
+    localStorage.setItem(
+      "nvx_demo_chat",JSON.stringify(messages)
+    );
+  }
+
+  function renderUsers(){
+    const box=document.getElementById("nvxChatUsers");
+    box.innerHTML="";
+
+    users.forEach(user=>{
+      const div=document.createElement("div");
+      div.className="nvx-chat-user";
+      div.textContent="👤 "+user.name;
+
+      div.onclick=()=>{
+        selectedUser=user.id;
+        renderMessages();
+      };
+
+      box.appendChild(div);
+    });
+  }
+
+  function renderMessages(){
+    const box=document.getElementById("nvxChatMessages");
+    box.innerHTML="";
+
+    if(!selectedUser){
+      box.innerHTML=
+        '<div class="nvx-chat-empty">Suhbatni tanlang</div>';
+      return;
+    }
+
+    const list=messages[selectedUser]||[];
+
+    if(!list.length){
+      box.innerHTML=
+        '<div class="nvx-chat-empty">'+
+        'Hozircha xabar yo‘q. Birinchi xabarni yozing!'+
+        '</div>';
+    }
+
+    list.forEach(msg=>{
+      const div=document.createElement("div");
+      div.className="nvx-chat-msg"+
+        (msg.mine?" mine":"");
+
+      div.textContent=msg.text;
+      box.appendChild(div);
+    });
+
+    box.scrollTop=box.scrollHeight;
+  }
+
+  window.nvxSendMessage=function(){
+    const input=document.getElementById("nvxChatInput");
+    const text=input.value.trim();
+
+    if(!selectedUser){
+      alert("Avval suhbatni tanlang!");
+      return;
+    }
+
+    if(!text)return;
+
+    if(!messages[selectedUser]){
+      messages[selectedUser]=[];
+    }
+
+    messages[selectedUser].push({
+      text:text,
+      mine:true,
+      time:Date.now()
+    });
+
+    save();
+    input.value="";
+    renderMessages();
+  };
+
+  window.nvxOpenChat=function(){
+    document.getElementById("nvxChatBox").style.display="block";
+    renderUsers();
+    renderMessages();
+  };
+
+  window.nvxCloseChat=function(){
+    document.getElementById("nvxChatBox").style.display="none";
+  };
+
+  renderUsers();
+})();
+</script>
+<!-- NUVEXOR CHAT MODULE END -->
+
+</body>
+</html>
